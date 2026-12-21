@@ -1,21 +1,22 @@
-from playwright.sync_api import Page
+from __future__ import annotations
+
+from playwright.sync_api import Locator
+
+from pages.base_page import BasePage, Target
 
 
-class LoginPage:
-    URL = "https://www.saucedemo.com/"
+class LoginPage(BasePage):
+    PATH = "/"
 
-    def __init__(self, page: Page):
-        self.page = page
+    USERNAME = Target('[data-test="username"]', "username text field on the login form")
+    PASSWORD = Target('[data-test="password"]', "password field on the login form")
+    SUBMIT = Target('[data-test="login-button"]', "button that submits the login form")
 
-        self.username_input = page.locator('[data-test="username"]')
-        self.password_input = page.locator('[data-test="password"]')
-        self.login_button = page.locator('[data-test="login-button"]')
-        self.error_message = page.locator('[data-test="error"]')
+    @property
+    def error_message(self) -> Locator:
+        return self.by_test_id("error")
 
-    def open(self):
-        self.page.goto(self.URL)
-
-    def login(self, username: str, password: str):
-        self.username_input.fill(username)
-        self.password_input.fill(password)
-        self.login_button.click()
+    def login(self, username: str, password: str) -> None:
+        self.fill(self.USERNAME, username)
+        self.fill(self.PASSWORD, password)
+        self.click(self.SUBMIT)

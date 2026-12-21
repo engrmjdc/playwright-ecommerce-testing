@@ -6,11 +6,23 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Playwright output
+# Node (report tooling only)
+node_modules/
+
+# Test output, reports and failure evidence
 test-results/
+reports/
+allure-results/
+allure-report/
+allure-history/
 playwright-report/
 blob-report/
+
+# AI-generated drafts are reviewed before they move into tests/
+generated/
 
 # IDE settings
 .vscode/
@@ -18,7 +30,3 @@ blob-report/
 
 # Environment variables and secrets
 .env
-
-# Test reports and failure evidence
-reports/
-test-results/

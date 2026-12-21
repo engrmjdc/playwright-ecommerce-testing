@@ -1,23 +1,37 @@
-from playwright.sync_api import Page
+from __future__ import annotations
+
+from playwright.sync_api import Locator
+
+from framework.data import Product
+from pages.base_page import Target
+from pages.components import SignedInPage
 
 
-class CartPage:
-    URL = "https://www.saucedemo.com/cart.html"
+class CartPage(SignedInPage):
+    PATH = "/cart.html"
 
-    def __init__(self, page: Page):
-        self.page = page
+    CHECKOUT = Target('[data-test="checkout"]', "Checkout button on the cart page")
+    CONTINUE_SHOPPING = Target('[data-test="continue-shopping"]', "Continue Shopping button")
 
-        self.cart_items = page.locator('[data-test="inventory-item"]')
-        self.product_names = page.locator('[data-test="inventory-item-name"]')
-        self.product_quantities = page.locator('[data-test="item-quantity"]')
-        self.remove_backpack_button = page.locator(
-            '[data-test="remove-sauce-labs-backpack"]'
+    @property
+    def items(self) -> Locator:
+        return self.by_test_id("inventory-item")
+
+    @property
+    def names(self) -> Locator:
+        return self.by_test_id("inventory-item-name")
+
+    @property
+    def quantities(self) -> Locator:
+        return self.by_test_id("item-quantity")
+
+    def remove(self, product: Product) -> None:
+        self.click(
+            Target(
+                f'[data-test="remove-{product.slug}"]',
+                f"Remove button for {product.name} in the cart",
+            )
         )
-        # Inside __init__
-        self.checkout_button = page.locator('[data-test="checkout"]')
 
-    def remove_backpack(self):
-        self.remove_backpack_button.click()
-
-    def proceed_to_checkout(self):
-        self.checkout_button.click()
+    def checkout(self) -> None:
+        self.click(self.CHECKOUT)

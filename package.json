@@ -1,0 +1,13 @@
+{
+  "name": "playwright-ecommerce-testing-report",
+  "private": true,
+  "description": "Report tooling only (Allure 3). The test suite itself is Python.",
+  "type": "module",
+  "scripts": {
+    "report": "allure generate ./allure-results",
+    "report:open": "allure open ./allure-report"
+  },
+  "devDependencies": {
+    "allure": "3.34.1"
+  }
+}

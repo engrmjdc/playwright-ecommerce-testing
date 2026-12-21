@@ -1,0 +1,31 @@
+name: Update visual baselines
+
+# Run this by hand after an intended UI change, or once to record the Linux baselines
+# that CI compares against. It commits the new screenshots to the branch it ran on.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest tests/e2e -m visual --browser chromium --update-snapshots
+      - name: Commit baselines
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tests/__snapshots__
+          git diff --cached --quiet && echo "Baselines unchanged" && exit 0
+          git commit -m "Update visual baselines (linux-chromium)"
+          git push

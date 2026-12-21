@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "reports/report.html"
+        ],
+        "createdAt": "2026-12-21T14:33:48.328Z",
+        "reason": "Claude: reports/report.html is pytest-html's generated, gitignored test report, not product UI"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "reports/report.html"
+        ],
+        "createdAt": "2026-12-21T14:33:48.488Z",
+        "reason": "Claude: reports/report.html is pytest-html's generated, gitignored test report, not product UI"
+      }
+    ]
+  }
+}
