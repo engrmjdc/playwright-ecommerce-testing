@@ -1,39 +1,64 @@
-from playwright.sync_api import Page
+from __future__ import annotations
+
+from decimal import Decimal
+from enum import StrEnum
+
+from playwright.sync_api import Locator
+
+from framework.data import Product
+from pages.base_page import Target
+from pages.components import SignedInPage
 
 
-class InventoryPage:
-    URL = "https://www.saucedemo.com/inventory.html"
+class SortOption(StrEnum):
+    NAME_ASC = "az"
+    NAME_DESC = "za"
+    PRICE_ASC = "lohi"
+    PRICE_DESC = "hilo"
 
-    def __init__(self, page: Page):
-        self.page = page
 
-        self.page_title = page.locator('[data-test="title"]')
-        self.sort_dropdown = page.locator('[data-test="product-sort-container"]')
-        self.product_prices = page.locator('[data-test="inventory-item-price"]')
+class InventoryPage(SignedInPage):
+    PATH = "/inventory.html"
 
-        self.backpack_add_button = page.locator(
-            '[data-test="add-to-cart-sauce-labs-backpack"]'
+    SORT = Target('[data-test="product-sort-container"]', "product sort dropdown")
+
+    @property
+    def items(self) -> Locator:
+        return self.by_test_id("inventory-item")
+
+    @property
+    def names(self) -> Locator:
+        return self.by_test_id("inventory-item-name")
+
+    @property
+    def prices(self) -> Locator:
+        return self.by_test_id("inventory-item-price")
+
+    def sort_by(self, option: SortOption) -> None:
+        self.select(self.SORT, option.value)
+
+    def product_names(self) -> list[str]:
+        return self.names.all_inner_texts()
+
+    def product_prices(self) -> list[Decimal]:
+        return [Decimal(text.removeprefix("$")) for text in self.prices.all_inner_texts()]
+
+    def add_to_cart(self, *products: Product) -> None:
+        for product in products:
+            self.click(
+                Target(
+                    f'[data-test="add-to-cart-{product.slug}"]',
+                    f"Add to cart button for {product.name}",
+                )
+            )
+
+    def remove_button(self, product: Product) -> Locator:
+        return self.by_test_id(f"remove-{product.slug}")
+
+    def open_product(self, product: Product) -> None:
+        self.click(
+            Target(
+                f'[data-test="item-{product.id}-title-link"]',
+                f"title link that opens the {product.name} detail page",
+            )
         )
-        self.bike_light_add_button = page.locator(
-            '[data-test="add-to-cart-sauce-labs-bike-light"]'
-        )
-
-        self.cart_link = page.locator('[data-test="shopping-cart-link"]')
-        self.cart_badge = page.locator('[data-test="shopping-cart-badge"]')
-
-    def sort_by_price_low_to_high(self):
-        self.sort_dropdown.select_option("lohi")
-
-    def get_product_prices(self) -> list[float]:
-        price_texts = self.product_prices.all_text_contents()
-
-        return [float(price.replace("$", "")) for price in price_texts]
-
-    def add_backpack_to_cart(self):
-        self.backpack_add_button.click()
-
-    def add_bike_light_to_cart(self):
-        self.bike_light_add_button.click()
-
-    def open_cart(self):
-        self.cart_link.click()
