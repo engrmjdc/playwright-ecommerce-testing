@@ -120,7 +120,7 @@ jobs:
       - name: Merge results from every job
         run: |
           mkdir -p allure-results
-          find downloaded -path '*allure-results/*' -type f -exec cp {} allure-results/ \;
+          find downloaded -path '*/allure-results*/*' -type f -exec cp {} allure-results/ \;
       - name: Restore report history
         uses: actions/cache/restore@v4
         with:
