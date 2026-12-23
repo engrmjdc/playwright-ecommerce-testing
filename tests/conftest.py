@@ -13,6 +13,7 @@ from collections.abc import Callable
 from typing import Any
 from urllib.parse import urlparse
 
+import allure
 import pytest
 from playwright.sync_api import Page, expect
 
@@ -38,6 +39,13 @@ def browser_context_args(
 @pytest.fixture(scope="session", autouse=True)
 def _timeouts(settings: Settings) -> None:
     expect.set_options(timeout=settings.expect_timeout_ms)
+
+
+@pytest.fixture(autouse=True)
+def _report_device(pytestconfig: pytest.Config) -> None:
+    """Keep emulated-device results apart: otherwise Allure counts them as Chromium retries."""
+    if device := pytestconfig.getoption("--device"):
+        allure.dynamic.parameter("device", device)
 
 
 @pytest.fixture
