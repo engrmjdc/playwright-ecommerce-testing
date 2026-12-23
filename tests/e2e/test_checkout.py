@@ -107,8 +107,10 @@ def test_cancelling_the_overview_returns_to_the_inventory(
     info.submit(customer)
 
     overview = CheckoutOverviewPage(info.page)
-    # Both checkout steps have a data-test="cancel" button: be sure step two has rendered.
+    # Both checkout steps have a data-test="cancel" button, and the URL changes before step two
+    # renders: wait for its Finish button so the click cannot land on step one.
     expect(overview.page).to_have_url(overview.url)
+    expect(overview.locator(overview.FINISH)).to_be_visible()
     overview.click(overview.CANCEL)
 
     inventory = InventoryPage(info.page)
